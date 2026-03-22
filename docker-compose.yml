@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: purity-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  server:
+    build:
+      context: ./server
+    container_name: purity-server
+    restart: always
+    env_file:
+      - ./server/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/purity
+      PORT: 5000
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+
+  client:
+    build:
+      context: ./client
+    container_name: purity-client
+    restart: always
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+    environment:
+      VITE_API_BASE_URL: http://localhost:5000
+
+volumes:
+  mongo_data:
